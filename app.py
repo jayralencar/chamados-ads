@@ -1,6 +1,19 @@
 from flask import Flask, request
+from flasgger import Swagger
 
+# criando a aplicação flask, ou seja, nossa API
 app = Flask(__name__)
+
+# criar a interface da documentação da nossa API
+swagger = Swagger(app, template={
+    "swagger": "2.0",
+    "info": {
+        "title": "API de chamados",
+        "version": "0.1",
+        "description": "Projeto da disciplina ADS0021"
+    }
+})
+
 
 """
 Variáveis para salvar os dados do chamado -- TEMPORÁRIO
@@ -21,7 +34,33 @@ def inicio():
 
 @app.post("/chamados")
 def create_chamado():
-    """Salva o chamado"""
+    """Cadastrar Chamado
+    Esta rota cadastra os chamados na API
+    ---
+    parameters:
+      - name: dados
+        in: body
+        required: true
+        schema:
+            type: object
+            required: [titulo, descricao, solicitante, prioridade]
+            properties:
+                titulo:
+                    type: string
+                    example: Impressora sem conexão
+                descricao:
+                    type: string
+                    example: A impressora não aparece na rede.
+                solicitante:
+                    type: string
+                    example: Ana
+                prioridade:
+                    type: string
+                    example: media
+    responses:
+      200:
+        description: Chamado criado
+    """
 
     # declara as variáveis globais
     global chamados
