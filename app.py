@@ -46,15 +46,48 @@ def create_chamado():
 
 
 @app.get("/chamados")
-def get_chamados():
+def read_chamados():
     global chamados
     return chamados
 
 @app.get("/chamados/<int:chamado_id>")
-def get_chamado_by_id(chamado_id):
+def read_chamado(chamado_id):
     """Rotorna o chamado que tem id == chamado_id"""
     for chamado in chamados:
         if chamado["id"] == chamado_id:
             return chamado, 200
     
+    return {"message": "Chamado não encontrado"}, 404
+
+@app.put("/chamados/<int:chamado_id>")
+def update_chamado(chamado_id):
+    # 1 - Localizar o chamado que o usuário/cliente quer editar
+    for indice, chamado in enumerate(chamados):
+        if chamado["id"] == chamado_id:
+            # 2 - obter os dados do cliente
+            dados = request.get_json()
+
+            # 3 - atualizar as informações
+            dados["id"] = chamado_id
+            chamados[indice] = dados
+
+            # 4 - retornar o resultado para o cliente
+            return {
+                "message": "Chamado editado",
+                "chamado": dados
+            }, 200
+
+    return {"message": "Chamado não encontrado"}, 404
+
+@app.delete("/chamados/<int:chamado_id>")
+def delete_chamado(chamado_id):
+    # 1 - Localizar o chamado que o usuário/cliente quer excluir
+    for indice, chamado in enumerate(chamados):
+        if chamado["id"] == chamado_id:
+            # 2 - Excluir o chamado da lista
+            chamados.pop(indice)
+            return {
+                "message": "Chamado removido com sucesso!"
+            }, 200
+
     return {"message": "Chamado não encontrado"}, 404
